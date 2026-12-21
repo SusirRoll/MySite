@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ru" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0e11">
+  <meta name="description" content="Персональное портфолио и цифровые проекты.">
+  <title>STUDIO — цифровые проекты</title>
+  <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="assets/fonts/lucide.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/editor.css">
+</head>
+<body>
+  <div class="announcement" id="announcement">
+    <span class="announcement-dot"></span>
+    <span>Открыт к интересным проектам и сотрудничеству</span>
+    <button class="announcement-close" id="announcementClose" aria-label="Закрыть уведомление"><i class="icon-x"></i></button>
+  </div>
+
+  <header class="topbar" id="topbar">
+    <a class="brand" href="#home" aria-label="STUDIO — главная">
+      <span class="brand-mark"><i class="icon-command"></i></span>
+      <span>STUDIO</span>
+    </a>
+    <nav class="main-nav" id="mainNav" aria-label="Основная навигация">
+      <a href="#home" data-route="home">Главная</a>
+      <a href="#projects" data-route="projects">Проекты</a>
+      <a href="#about" data-route="about">Обо мне</a>
+      <a href="#contacts" data-route="contacts">Контакты</a>
+    </nav>
+    <div class="topbar-actions">
+      <button class="icon-button theme-toggle" id="themeToggle" type="button" aria-label="Переключить тему" title="Сменить тему">
+        <i class="icon-sun"></i>
+      </button>
+      <a class="header-cta" href="#contacts">Обсудить проект <i class="icon-arrow-up-right"></i></a>
+      <button class="icon-button mobile-menu-toggle" id="mobileMenuToggle" type="button" aria-label="Открыть меню"><i class="icon-menu"></i></button>
+    </div>
+  </header>
+
+  <main id="appMain" class="app-main">
+    <div class="loading-state" id="loadingState"><span class="loading-mark"><i class="icon-command"></i></span><span>Загружаем пространство</span></div>
+    <section class="page-shell" id="pageShell" aria-live="polite" hidden>
+      <div class="page-heading-row">
+        <div class="breadcrumb"><span>STUDIO</span><i class="icon-chevron-right"></i><span id="breadcrumbCurrent">Главная</span></div>
+        <div class="live-state"><span class="live-dot"></span><span id="syncStatus">Локальная версия</span></div>
+      </div>
+      <div class="canvas-frame" id="canvasFrame">
+        <div class="site-canvas" id="siteCanvas">
+          <div class="canvas-elements" id="canvasElements"></div>
+          <div class="canvas-decoration" aria-hidden="true"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="orbit-core"><i class="icon-sparkles"></i></div></div>
+        </div>
+      </div>
+      <div class="page-footer" id="pageFooter">
+        <span>© <span id="yearNow"></span> STUDIO. Сделано с вниманием к деталям.</span>
+        <div class="footer-links"><a href="#projects">Проекты</a><a href="#about">Обо мне</a><a href="#contacts">Связаться</a></div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast-region" id="toastRegion" aria-live="polite" aria-atomic="true"></div>
+
+  <dialog class="auth-dialog" id="authDialog">
+    <form class="auth-card" id="authForm" method="dialog">
+      <button class="dialog-close" id="authClose" type="button" aria-label="Закрыть"><i class="icon-x"></i></button>
+      <div class="auth-mark"><i class="icon-lock-keyhole"></i></div>
+      <p class="eyebrow">PRIVATE ACCESS</p>
+      <h2>Вход в редактор</h2>
+      <p class="auth-description">Авторизуйтесь через Firebase, чтобы управлять страницами сайта.</p>
+      <label class="field-label" for="authEmail">Электронная почта</label>
+      <input id="authEmail" class="auth-input" type="email" autocomplete="username" placeholder="name@example.com" required>
+      <label class="field-label" for="authPassword">Пароль</label>
+      <input id="authPassword" class="auth-input" type="password" autocomplete="current-password" placeholder="Ваш пароль" required>
+      <p class="auth-error" id="authError" role="alert"></p>
+      <button class="primary-button auth-submit" id="authSubmit" type="submit">Войти в редактор <i class="icon-arrow-right"></i></button>
+      <p class="auth-note">Доступ разрешён только аккаунту владельца сайта.</p>
+    </form>
+  </dialog>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
