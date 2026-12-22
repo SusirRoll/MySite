@@ -22,3 +22,55 @@ const mems=data.memories||[];if(mems.length){const box=$('.memory-empty');box.in
 const dlg=$('#mediaDialog');$('#dialogClose')?.addEventListener('click',()=>dlg.close());
 // Public read-only hydration: visitors can load the owner's published Firestore project.
 if(FIREBASE_ENABLED){(async()=>{try{const [{initializeApp,getApps},{getFirestore,doc,getDoc}]=await Promise.all([import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js'),import('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js')]);const app=getApps().length?getApps()[0]:initializeApp(firebaseConfig);const snap=await getDoc(doc(getFirestore(app),'siteData','main'));if(snap.exists()&&snap.data().project){const remote=JSON.stringify(snap.data().project);if(localStorage.getItem(KEY)!==remote){localStorage.setItem(KEY,remote);location.reload()}}}catch(err){/* Public site remains usable with its local/default content. */}})()}
+
+// Hidden editor entry: ↑, ↓, ←, →, A, B within 3 seconds total.
+const EDITOR_SEQUENCE = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'KeyA', 'KeyB'];
+const EDITOR_SEQUENCE_TIMEOUT = 3000;
+let editorSequenceIndex = 0;
+let editorSequenceStartedAt = 0;
+
+function resetEditorSequence() {
+  editorSequenceIndex = 0;
+  editorSequenceStartedAt = 0;
+}
+
+document.addEventListener('keydown', (event) => {
+  // Don't intercept typing in fields or key combinations used by the browser.
+  const target = event.target;
+  if (event.repeat) return;
+  if (target instanceof HTMLElement && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))) {
+    resetEditorSequence();
+    return;
+  }
+  if (event.altKey || event.ctrlKey || event.metaKey) {
+    resetEditorSequence();
+    return;
+  }
+
+  const now = performance.now();
+  if (editorSequenceIndex > 0 && now - editorSequenceStartedAt > EDITOR_SEQUENCE_TIMEOUT) {
+    resetEditorSequence();
+  }
+
+  const expectedCode = EDITOR_SEQUENCE[editorSequenceIndex];
+  if (event.code === expectedCode) {
+    if (editorSequenceIndex === 0) editorSequenceStartedAt = now;
+    if (event.code.startsWith('Arrow')) event.preventDefault();
+    editorSequenceIndex += 1;
+
+    if (editorSequenceIndex === EDITOR_SEQUENCE.length) {
+      resetEditorSequence();
+      window.location.assign(new URL('editor.html', window.location.href).href);
+    }
+    return;
+  }
+
+  // A fresh ↑ starts the sequence again after any incorrect key.
+  if (event.code === EDITOR_SEQUENCE[0]) {
+    editorSequenceIndex = 1;
+    editorSequenceStartedAt = now;
+    event.preventDefault();
+  } else {
+    resetEditorSequence();
+  }
+});
