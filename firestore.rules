@@ -7,7 +7,7 @@ service cloud.firestore {
         && request.auth.uid == "lBtHr5mEwoThC7NpLbPVuwAH9Fg2";
     }
     match /{document=**} {
-      allow read: if true;
+      allow read: if false;
       allow write: if false;
     }
   }
