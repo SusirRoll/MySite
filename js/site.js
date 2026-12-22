@@ -209,24 +209,30 @@ if (FIREBASE_ENABLED) {
 }
 
 // Hidden editor entry: ↑, ↓, ←, →, A, B within 3 seconds total.
+// The editor opens in a separate tab; the public page is never navigated/reloaded.
 const EDITOR_SEQUENCE = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'KeyA', 'KeyB'];
 const EDITOR_SEQUENCE_TIMEOUT = 3000;
+const EDITOR_OPEN_COOLDOWN = 1500;
 let sequenceIndex = 0;
 let sequenceStartedAt = 0;
+let lastEditorOpenedAt = Number.NEGATIVE_INFINITY;
 
 function resetEditorSequence() {
   sequenceIndex = 0;
   sequenceStartedAt = 0;
 }
 
+function isTypingTarget(target) {
+  return target instanceof Element && (
+    target.isContentEditable ||
+    target.closest('input, textarea, select, [contenteditable="true"]')
+  );
+}
+
 document.addEventListener('keydown', (event) => {
-  const target = event.target;
-  if (event.repeat) return;
-  if (target instanceof HTMLElement && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))) {
-    resetEditorSequence();
-    return;
-  }
-  if (event.altKey || event.ctrlKey || event.metaKey) {
+  if (event.defaultPrevented || event.repeat || event.isComposing) return;
+
+  if (isTypingTarget(event.target) || event.altKey || event.ctrlKey || event.metaKey) {
     resetEditorSequence();
     return;
   }
@@ -244,12 +250,17 @@ document.addEventListener('keydown', (event) => {
 
     if (sequenceIndex === EDITOR_SEQUENCE.length) {
       resetEditorSequence();
-      window.location.assign(new URL('editor.html', window.location.href).href);
+      if (now - lastEditorOpenedAt < EDITOR_OPEN_COOLDOWN) return;
+      lastEditorOpenedAt = now;
+
+      // This handler runs directly from a user key press, so browsers permit the new tab.
+      const editorUrl = new URL('./editor.html', document.baseURI).href;
+      window.open(editorUrl, '_blank', 'noopener,noreferrer');
     }
     return;
   }
 
-  // A fresh ↑ can start the sequence again after an incorrect key.
+  // A new ↑ can begin a fresh sequence after an incorrect key.
   if (event.code === EDITOR_SEQUENCE[0]) {
     sequenceIndex = 1;
     sequenceStartedAt = now;
