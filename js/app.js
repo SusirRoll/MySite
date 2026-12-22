@@ -198,7 +198,6 @@ function renderCurrentPage() {
   const canvas = $('#siteCanvas');
   const elements = $('#canvasElements');
   shell.hidden = false;
-  $('#loadingState').hidden = true;
   $('#breadcrumbCurrent').textContent = page.title || page.id;
   $('#yearNow').textContent = new Date().getFullYear();
   const height = Math.max(620, Number(page.canvasHeight || 900));
